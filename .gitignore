@@ -1,0 +1,23 @@
+# 本机密钥，绝不能提交
+.webapp-settings.json
+config.toml
+.secrets
+*.key
+
+# Python
+__pycache__/
+*.pyc
+
+# 构建产物与临时文件
+dist/
+log.txt
+err.txt
+out/preview*.png
+out/failed-output.txt
+out/real_digest.txt
+out/_*
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
