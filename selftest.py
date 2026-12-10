@@ -294,6 +294,91 @@ class TestBrief(unittest.TestCase):
         self.assertEqual(b.vocab, [])
 
 
+class TestLesson(unittest.TestCase):
+    MODEL = """#TITLE
+测试学习卡
+#ITEM
+〔社会〕地震がありました
+#SUM
+发生了地震，部分地区停电。
+#W
+地震 :: じしん :: 地震
+#W
+津波 :: つなみ :: 海啸
+#G
+〜とき :: 名詞+のとき :: 表示“……的时候” :: N4
+#E
+学生のとき、よく図書館へ行きました。 :: 学生时代常去图书馆。
+#E
+雨のときは、家で勉強します。 :: 下雨的时候在家学习。
+#Q
+「〜とき」の使い方として正しいものはどれか :: 子供のとき、よく泳いだ :: 子供のとき、よく泳ぐだった :: 子供のとき、よく泳いでいる :: 表示“小时候”
+"""
+
+    def setUp(self):
+        from collector import Article
+
+        self.arts = [
+            Article(
+                news_id="n1",
+                title="地震がありました",
+                paragraphs=[[Node("地震がありました。")]],
+                url="https://example.com/1",
+                published="2026-12-10 10:00",
+            )
+        ]
+
+    def test_parse(self):
+        import lesson
+
+        les = lesson.parse(self.MODEL, self.arts, "m")
+        self.assertEqual(len(les.items), 1)
+        item = les.items[0]
+        self.assertEqual(item.category, "社会")
+        self.assertEqual(item.url, "https://example.com/1")
+        self.assertEqual(len(item.words), 2)
+        self.assertEqual(item.grammar.level, "N4")
+        self.assertEqual(len(item.examples), 2)
+        self.assertIsNotNone(item.quiz)
+        self.assertEqual(les.word_count, 2)
+        self.assertEqual(les.quiz_count, 1)
+
+    def test_copied_example_dropped(self):
+        import lesson
+        from collector import Article
+
+        long_art = Article(
+            news_id="n1",
+            title="地震",
+            paragraphs=[[Node("長野県で行われた私的な訓練に参加したあと死亡しました。")]],
+            url="https://example.com/1",
+            published="2026-12-10 10:00",
+        )
+        copied = self.MODEL.replace(
+            "学生のとき、よく図書館へ行きました。 :: 学生时代常去图书馆。",
+            "長野県で行われた私的な訓練に参加したあと死亡しました。 :: 参加后死亡。",
+        )
+        les = lesson.parse(copied, [long_art], "m")
+        self.assertEqual(len(les.items[0].examples), 1)  # 与导语重合的那条被丢掉
+
+    def test_japanese_summary_dropped(self):
+        import lesson
+
+        jp = self.MODEL.replace("发生了地震，部分地区停电。", "地震がありました。")
+        les = lesson.parse(jp, self.arts, "m")
+        self.assertEqual(les.items[0].summary, "")
+
+    def test_render_safe(self):
+        import lesson
+
+        les = lesson.parse(self.MODEL, self.arts, "m")
+        html = lesson.render_html(les)
+        self.assertIn("〜とき", html)
+        self.assertIn("看答案与解析", html)
+        self.assertIn("https://example.com/1", html)
+        self.assertNotIn("地震がありました。", html)  # 不复制原文正文
+
+
 def run() -> int:
     suite = unittest.TestLoader().loadTestsFromModule(__import__(__name__))
     result = unittest.TextTestRunner(verbosity=2).run(suite)

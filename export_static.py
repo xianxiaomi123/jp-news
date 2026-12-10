@@ -1,11 +1,10 @@
-"""把 out/ 里的摘要版导出成一个可以直接托管的静态站（GitHub Pages / Vercel / 对象存储）。
+"""把 out/ 里的学习卡导出成一个可以直接托管的静态站（GitHub Pages / Vercel / 对象存储）。
 
-公开站只放摘要版：中文摘要 + 生词表 + 原文链接，不复制 NHK 报道正文。
-想连完整精读报告一起导出（只在自己机器/私有仓库用），加 --with-reports。
+站点只放学习卡（lesson-*）：中文摘要 + 单词 + 语法讲解 + 原创例句 + 小题。
+新闻只保留标题引用和原文链接，其余内容都是原创，商业化时不用担心转载问题。
 
-    python export_static.py                              # -> dist/
-    python export_static.py --cname jpnews.example.com   # 配自定义域名（写 CNAME / canonical / sitemap）
-    python export_static.py --with-reports --title "每日日语精读"
+    python export_static.py            # -> dist/
+    python export_static.py --with-briefs   # 旧的摘要版也一起导出（归档用）
 """
 
 from __future__ import annotations
@@ -43,20 +42,18 @@ h1{font-family:var(--serif);font-size:30px;margin:0 0 10px;letter-spacing:.01em}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 26px;font-size:11.5px;color:var(--ink-3)}
 .tags span{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 10px}
 
-/* 本周热词 */
 .hot{margin:0 0 30px;background:var(--paper);border:1px solid var(--line);border-radius:14px;
   padding:18px 20px}
 .hot h2{margin:0 0 14px;font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700;
   display:flex;align-items:center;gap:9px}
 .hot h2 span{font-family:var(--mono,monospace);font-size:10.5px;color:var(--ink-3);
   border:1px solid var(--line);border-radius:999px;padding:0 6px;letter-spacing:0}
-.hot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 14px}
+.hot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px 14px}
 .hot-word{border-bottom:1px dashed var(--line);padding-bottom:7px}
 .hot-word b{font-family:var(--serif);font-size:15.5px;font-weight:700;margin-right:6px}
 .hot-word i{font-style:normal;font-size:11px;color:var(--accent)}
 .hot-word small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
 
-/* 每日卡片 */
 .list{display:grid;gap:11px}
 .card{display:block;text-decoration:none;color:inherit;background:var(--paper);
   border:1px solid var(--line);border-radius:14px;padding:16px 18px;
@@ -68,6 +65,13 @@ h1{font-family:var(--serif);font-size:30px;margin:0 0 10px;letter-spacing:.01em}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--ink-3)}
 .meta .cat{border:1px solid var(--line);border-radius:999px;padding:0 8px}
+h3.sec{margin:34px 0 12px;font-size:12px;letter-spacing:.16em;color:var(--ink-3);
+  font-weight:700;display:flex;align-items:center;gap:9px}
+h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.small-list{display:flex;flex-wrap:wrap;gap:8px}
+.small-list a{font-size:12px;color:var(--ink-2);background:var(--paper);
+  border:1px solid var(--line);border-radius:999px;padding:3px 11px;text-decoration:none}
+.small-list a:hover{border-color:var(--accent);color:var(--accent)}
 .foot{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);
   font-size:11.5px;color:var(--ink-3);line-height:1.9}
 .foot a{color:var(--accent)}
@@ -76,14 +80,13 @@ h1{font-family:var(--serif);font-size:30px;margin:0 0 10px;letter-spacing:.01em}
 """
 
 COPYRIGHT = (
-    "中文摘要由大模型根据 NHK 公开新闻的标题与导语生成，仅供学习参考；"
-    "报道原文的著作权归 NHK 所有，请通过各条目的链接阅读原文。"
+    "语法讲解、例句与练习题为本站原创；新闻标题引用自 NHK 并附原文链接，摘要仅陈述事实。"
 )
 
 
-def load_briefs(out_dir: Path) -> list[dict]:
-    briefs = []
-    for path in out_dir.glob("brief-*.json"):
+def _load(out_dir: Path, kind: str) -> list[dict]:
+    rows = []
+    for path in sorted(out_dir.glob(f"{kind}-*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -91,57 +94,72 @@ def load_briefs(out_dir: Path) -> list[dict]:
         html_path = path.with_suffix(".html")
         if not html_path.exists():
             continue
-        briefs.append(
+        rows.append({"data": data, "html": html_path.name, "date": data.get("date") or ""})
+    rows.sort(key=lambda r: r["date"], reverse=True)
+    return rows
+
+
+def load_lessons(out_dir: Path) -> list[dict]:
+    lessons = []
+    for row in _load(out_dir, "lesson"):
+        data = row["data"]
+        words = [w for item in data.get("items", []) for w in item.get("words", [])]
+        lessons.append(
             {
-                "date": data.get("date") or path.stem.replace("brief-", ""),
-                "title": data.get("title") or "今日のニュース",
-                "items": data.get("items") or [],
-                "vocab": data.get("vocab") or [],
+                "date": row["date"],
+                "title": data.get("title") or "日语每日学习卡",
+                "html": row["html"],
+                "items": data.get("items", []),
+                "words": words,
+                "quizzes": sum(1 for i in data.get("items", []) if i.get("quiz")),
                 "model": data.get("model") or "",
-                "html": html_path.name,
             }
         )
-    briefs.sort(key=lambda b: b["date"], reverse=True)
+    return lessons
+
+
+def load_briefs(out_dir: Path) -> list[dict]:
+    briefs = []
+    for row in _load(out_dir, "brief"):
+        data = row["data"]
+        briefs.append(
+            {
+                "date": row["date"],
+                "title": data.get("title") or "新闻摘要",
+                "html": row["html"],
+                "items": data.get("items", []),
+                "words": data.get("vocab", []),
+            }
+        )
     return briefs
 
 
-def weekly_hot(briefs: list[dict], days: int = 7, limit: int = 12) -> list[dict]:
-    """本周热词：近 N 天里出现天数最多的词，同天数按最早出现时间。"""
+def weekly_hot(sources: list[dict], days: int = 7, limit: int = 12) -> list[dict]:
+    """本周热词：近 N 天里出现天数最多的词。"""
     cutoff = (date.today() - timedelta(days=days - 1)).isoformat()
     stats: "OrderedDict[str, dict]" = OrderedDict()
-    for b in briefs:
-        if b["date"] < cutoff:
+    for src in sources:
+        if src["date"] < cutoff:
             continue
-        for v in b["vocab"]:
-            word = (v.get("word") or "").strip()
-            if not word:
+        for word in src["words"]:
+            name = (word.get("word") or "").strip()
+            if not name:
                 continue
             rec = stats.setdefault(
-                word,
-                {"word": word, "read": v.get("read", ""), "meaning": v.get("meaning", ""), "days": set()},
+                name,
+                {
+                    "word": name,
+                    "read": word.get("read", ""),
+                    "meaning": word.get("meaning", ""),
+                    "days": set(),
+                },
             )
-            rec["days"].add(b["date"])
-            if not rec["read"]:
-                rec["read"] = v.get("read", "")
-            if not rec["meaning"]:
-                rec["meaning"] = v.get("meaning", "")
+            rec["days"].add(src["date"])
     ranked = sorted(stats.values(), key=lambda r: (-len(r["days"]), r["word"]))
     return [{**r, "count": len(r["days"])} for r in ranked[:limit]]
 
 
-def canonical_head(base_url: str, title: str, path: str) -> str:
-    esc = htmllib.escape
-    url = base_url.rstrip("/") + "/" + path.lstrip("/")
-    return (
-        f'<link rel="canonical" href="{esc(url)}">'
-        f'<meta property="og:title" content="{esc(title)}">'
-        '<meta property="og:type" content="website">'
-        f'<meta property="og:url" content="{esc(url)}">'
-        '<meta name="twitter:card" content="summary">'
-    )
-
-
-def build_index(briefs: list[dict], title: str, hot: list[dict], site_url: str = "") -> str:
+def build_index(lessons: list[dict], briefs: list[dict], hot: list[dict], title: str) -> str:
     esc = htmllib.escape
 
     hot_html = ""
@@ -157,64 +175,56 @@ def build_index(briefs: list[dict], title: str, hot: list[dict], site_url: str =
         )
 
     cards = []
-    for b in briefs:
-        preview = next((i.get("zh") for i in b["items"] if i.get("zh")), "")
+    for lesson in lessons:
+        first = next((i for i in lesson["items"] if i.get("summary")), {})
         cats = "".join(
             f'<span class="cat">{esc(c)}</span>'
-            for c in OrderedDict.fromkeys(i.get("category") for i in b["items"] if i.get("category"))
+            for c in OrderedDict.fromkeys(i.get("category") for i in lesson["items"] if i.get("category"))
         )
         cards.append(
-            f'<a class="card" href="{esc(b["html"])}">'
-            f'<h2>{esc(b["date"])} ・ {esc(b["title"])}</h2>'
-            f"<p>{esc(preview)}</p>"
-            f'<div class="meta">{cats}<span>{len(b["items"])} 条</span>'
-            f"<span>{len(b['vocab'])} 个词</span></div></a>"
+            f'<a class="card" href="{esc(lesson["html"])}">'
+            f'<h2>{esc(lesson["date"])} ・ {esc(lesson["title"])}</h2>'
+            f'<p>{esc(first.get("summary", ""))}</p>'
+            f'<div class="meta">{cats}<span>{len(lesson["items"])} 张卡</span>'
+            f'<span>{len(lesson["words"])} 个词</span>'
+            f'<span>{lesson["quizzes"]} 道题</span></div></a>'
         )
     body = "".join(cards) or (
         '<div class="empty">还没有内容。<br>'
-        "跑一次 <code>python main.py --source rss --brief</code> 再导出。</div>"
+        "跑一次 <code>python main.py --source rss --lesson</code> 再导出。</div>"
     )
+
+    brief_html = ""
+    if briefs:
+        links = "".join(
+            f'<a href="{esc(b["html"])}">{esc(b["date"])} ・ {esc(b["title"])}</a>' for b in briefs
+        )
+        brief_html = f'<h3 class="sec">新闻摘要（归档）</h3><div class="small-list">{links}</div>'
+
     updated = datetime.now().strftime("%Y-%m-%d %H:%M")
-    head_extra = canonical_head(site_url, title, "") if site_url else ""
     return (
         '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{esc(title)}</title>{head_extra}<style>{CSS}</style></head><body>"
-        '<div class="wrap">'
+        f"<title>{esc(title)}</title><style>{CSS}</style></head><body><div class=\"wrap\">"
         '<p class="kicker">daily reading</p>'
         f"<h1>{esc(title)}</h1>"
-        '<p class="lead">每天几条 NHK 新闻的中文摘要 + 当日生词表，按主题分组，附原文链接。'
-        "想精读请点链接回原文，假名和逐段翻译用本地版。</p>"
+        '<p class="lead">每天几张学习卡：中文摘要 + 单词 + 语法讲解 + 原创例句 + 3 选 1 小题。'
+        "语法和例句是原创的，新闻只留标题和原文链接。</p>"
         f'<div class="tags"><span>更新 {esc(updated)}</span>'
-        f"<span>{len(briefs)} 天</span><span>NHK 新闻摘要</span></div>"
+        f"<span>{len(lessons)} 天</span><span>NHK 新闻取材</span></div>"
         f"{hot_html}"
         f'<div class="list">{body}</div>'
+        f"{brief_html}"
         f'<div class="foot">{esc(COPYRIGHT)}</div>'
         "</div></body></html>\n"
     )
-
-
-def build_sitemap(briefs: list[dict], site_url: str) -> str:
-    base = site_url.rstrip("/")
-    urls = [f"{base}/"] + [f"{base}/{b['html']}" for b in briefs]
-    stamp = date.today().isoformat()
-    items = "".join(
-        f"<url><loc>{htmllib.escape(u)}</loc><lastmod>{stamp}</lastmod></url>" for u in urls
-    )
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        '<urlset xmlns="http://www.sitemap.org/schemas/sitemap/0.9">'
-        f"{items}</urlset>"
-    ).replace("sitemap.org", "sitemaps.org")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="导出静态站点")
     parser.add_argument("--out", default=str(HERE / "dist"), help="输出目录（默认 dist/）")
     parser.add_argument("--title", default="每日日语精读", help="站点标题")
-    parser.add_argument("--cname", default="", help="自定义域名，如 jpnews.example.com（写 CNAME / canonical / sitemap）")
-    parser.add_argument("--base-url", default="", help="只想生成 canonical/sitemap 而不配域名时用，如 https://user.github.io/jp-news")
-    parser.add_argument("--with-reports", action="store_true", help="连完整精读报告一起导出（私有使用）")
+    parser.add_argument("--with-briefs", action="store_true", help="旧的摘要版也一起导出（归档）")
     args = parser.parse_args()
 
     out_dir = Path(args.out)
@@ -222,52 +232,27 @@ def main() -> int:
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
 
-    briefs = load_briefs(OUT)
-    site_url = ""
-    if args.cname.strip():
-        site_url = f"https://{args.cname.strip()}"
-    elif args.base_url.strip():
-        site_url = args.base_url.strip().rstrip("/")
+    lessons = load_lessons(OUT)
+    for lesson in lessons:
+        shutil.copy2(OUT / lesson["html"], out_dir / lesson["html"])
 
-    for b in briefs:
-        target = out_dir / b["html"]
-        shutil.copy2(OUT / b["html"], target)
-        if site_url:
-            html = target.read_text(encoding="utf-8")
-            head = canonical_head(site_url, f"{b['date']} ・ {b['title']}", b["html"])
-            target.write_text(html.replace("</head>", head + "</head>", 1), encoding="utf-8")
+    briefs = load_briefs(OUT) if args.with_briefs else []
+    for brief in briefs:
+        shutil.copy2(OUT / brief["html"], out_dir / brief["html"])
 
-    count_reports = 0
-    if args.with_reports:
-        reports_dir = out_dir / "reports"
-        reports_dir.mkdir()
-        for html in OUT.glob("jpnews-*.html"):
-            shutil.copy2(html, reports_dir / html.name)
-            md = html.with_suffix(".md")
-            if md.exists():
-                shutil.copy2(md, reports_dir / md.name)
-            count_reports += 1
-
-    hot = weekly_hot(briefs)
-    (out_dir / "index.html").write_text(build_index(briefs, args.title, hot, site_url), encoding="utf-8")
-
-    if site_url:
-        if args.cname.strip():
-            (out_dir / "CNAME").write_text(args.cname.strip() + "\n", encoding="utf-8")
-        (out_dir / "sitemap.xml").write_text(build_sitemap(briefs, site_url), encoding="utf-8")
-        (out_dir / "robots.txt").write_text(
-            f"User-agent: *\nAllow: /\nSitemap: {site_url}/sitemap.xml\n", encoding="utf-8"
-        )
+    hot = weekly_hot(
+        [{"date": l["date"], "words": l["words"]} for l in lessons]
+        + [{"date": b["date"], "words": b["words"]} for b in briefs]
+    )
+    (out_dir / "index.html").write_text(
+        build_index(lessons, briefs, hot, args.title), encoding="utf-8"
+    )
 
     print(
-        f"已导出 {len(briefs)} 篇摘要"
-        + (f"、{count_reports} 篇精读报告" if count_reports else "")
+        f"已导出 {len(lessons)} 天学习卡"
+        + (f"、{len(briefs)} 篇旧摘要" if briefs else "")
         + f"、热词 {len(hot)} 个 → {out_dir}"
     )
-    if args.cname.strip():
-        print(f"域名：{args.cname.strip()}（已写 CNAME / sitemap.xml / robots.txt）")
-    elif site_url:
-        print(f"站点地址：{site_url}（已写 sitemap.xml / robots.txt，未写 CNAME）")
     print(f"本地预览：start {out_dir / 'index.html'}")
     return 0
 

@@ -117,6 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--from-file", action="append", metavar="HTML", help="用本地保存的页面代替联网抓取（可重复）")
     p.add_argument("--model-output", metavar="TXT", help="用已有稿件代替 API 调用（离线/自己写稿）")
     p.add_argument("--brief", action="store_true", help="只出摘要版（中文摘要 + 词表 + 原文链接），适合公开站点")
+    p.add_argument("--lesson", action="store_true", help="原创学习卡（摘要 + 词汇 + 语法 + 原创例句 + 小题）")
     p.add_argument("--check", action="store_true", help="环境体检：DNS / 连接 / API key")
     p.add_argument("--date", help="指定日期 YYYY-MM-DD（默认抓最新）")
     p.add_argument("--id", dest="news_id", help="指定新闻 ID")
@@ -196,11 +197,13 @@ def main(argv: list[str] | None = None) -> int:
     elif args.source == "rss":
         import nhk_rss
 
-        count = args.count or (8 if args.brief else 2)
-        feeds = nhk_rss.resolve_feeds("all" if (args.brief and args.feeds == "auto") else args.feeds)
+        count = args.count or (6 if args.lesson else 8 if args.brief else 2)
+        feeds = nhk_rss.resolve_feeds(
+            "all" if ((args.brief or args.lesson) and args.feeds == "auto") else args.feeds
+        )
         info(f"  · NHK 新闻 RSS：{', '.join(feeds)}")
         try:
-            if args.brief:
+            if args.brief or args.lesson:
                 articles = nhk_rss.fetch_balanced(count=count, feeds=feeds)
             else:
                 articles = nhk_rss.fetch_latest(limit=count, feeds=feeds)
@@ -233,6 +236,28 @@ def main(argv: list[str] | None = None) -> int:
             die("一篇都没抓到，检查网络或稍后再试。")
 
     info(f"② 处理（共 {sum(a.chars for a in articles)} 字原文）")
+
+    if args.lesson:
+        import lesson as lesson_mod
+
+        cfg = None
+        if not args.no_llm:
+            try:
+                cfg = llm.load_config(args.config)
+            except llm.LLMError as exc:
+                die(str(exc))
+            if not cfg.api_key:
+                info("  · 没有 API key：只生成标题清单")
+                cfg = None
+        les = lesson_mod.generate(articles, cfg, on_event=lambda msg: log_step("学习卡", msg))
+        paths = lesson_mod.save(les, out_dir)
+        info("③ 输出")
+        info(f"  · {paths['html']}")
+        info(f"  · {paths['json']}")
+        info(
+            f"\n完成：{len(les.items)} 张卡 / {les.word_count} 个词 / {les.quiz_count} 道题 / {les.date}"
+        )
+        return 0
 
     if args.brief:
         import brief as brief_mod

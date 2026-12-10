@@ -30,23 +30,23 @@ jobs:
       - name: 自检
         run: python main.py --selftest
 
-      - name: 生成今日摘要
+      - name: 生成今日学习卡
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           if [ -n "$DEEPSEEK_API_KEY" ]; then
-            python main.py --source rss --count 8 --brief --out out
+            python main.py --source rss --count 6 --lesson --out out
           else
             echo "没有配置 DEEPSEEK_API_KEY，只列标题和链接"
-            python main.py --source rss --count 8 --brief --no-llm --out out
+            python main.py --source rss --count 6 --lesson --no-llm --out out
           fi
 
-      - name: 记录历史摘要
+      - name: 记录历史学习卡
         run: |
           git config user.name "jp-news-bot"
           git config user.email "actions@users.noreply.github.com"
           git add out
-          git commit -m "chore: brief $(date -u +%F)" || echo "今天没有新内容"
+          git commit -m "chore: lesson $(date -u +%F)" || echo "今天没有新内容"
           git push
 
       - name: 导出静态站
