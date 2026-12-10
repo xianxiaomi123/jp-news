@@ -1,4 +1,4 @@
-name: daily-jpnews
+﻿name: daily-jpnews
 
 # 每天定时生成一份「今日日语精读」，导出静态站并发布到 GitHub Pages。
 # 想立刻试一次：仓库 → Actions → daily-jpnews → Run workflow。
@@ -35,10 +35,10 @@ jobs:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
           if [ -n "$DEEPSEEK_API_KEY" ]; then
-            python main.py --source rss --count 6 --brief --out out
+            python main.py --source rss --count 8 --brief --out out
           else
             echo "没有配置 DEEPSEEK_API_KEY，只列标题和链接"
-            python main.py --source rss --count 6 --brief --no-llm --out out
+            python main.py --source rss --count 8 --brief --no-llm --out out
           fi
 
       - name: 记录历史摘要
