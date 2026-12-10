@@ -21,3 +21,5 @@ out/_*
 .vscode/
 .idea/
 .DS_Store
+# 完整精读报告含日文改写，只在本地用，不进公开仓库
+out/jpnews-*
