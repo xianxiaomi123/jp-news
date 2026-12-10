@@ -1,0 +1,33 @@
+[
+  {
+    "2026-12-10": [
+      {
+        "news_id": "k1000000001",
+        "news_prearranged_time": "2026-12-10 18:00:00",
+        "title": "図書館で電子書籍の貸し出し",
+        "title_with_ruby": "<ruby>図書館<rt>としょかん</rt></ruby>で<ruby>電子書籍<rt>でんししょせき</rt></ruby>の<ruby>貸<rt>か</rt></ruby>し<ruby>出<rt>だ</rt></ruby>し",
+        "news_web_easy": true,
+        "news_web_image_uri": "https://www3.nhk.or.jp/news/easy/k1000000001/k1000000001.jpg"
+      },
+      {
+        "news_id": "k1000000002",
+        "news_prearranged_time": "2026-12-10 12:00:00",
+        "title": "駅に自動翻訳の機械",
+        "title_with_ruby": "<ruby>駅<rt>えき</rt></ruby>に<ruby>自動翻訳<rt>じどうほんやく</rt></ruby>の<ruby>機械<rt>きかい</rt></ruby>",
+        "news_web_easy": true,
+        "news_web_image_uri": "https://www3.nhk.or.jp/news/easy/k1000000002/k1000000002.jpg"
+      }
+    ]
+  },
+  {
+    "2026-12-09": [
+      {
+        "news_id": "k1000000003",
+        "news_prearranged_time": "2026-12-09 17:30:00",
+        "title": "冬の味覚、水揚げ始まる",
+        "title_with_ruby": "<ruby>冬<rt>ふゆ</rt></ruby>の<ruby>味覚<rt>みかく</rt></ruby>、<ruby>水揚<rt>みずあ</rt></ruby>げ<ruby>始<rt>はじ</rt></ruby>まる",
+        "news_web_easy": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jp-news · 日语新闻精读</title>
+<link rel="stylesheet" href="/web/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">語</span>
+      <div class="brand-text">
+        <b>jp-news</b>
+        <small>日语新闻精读</small>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="主导航">
+      <button class="nav-btn is-on" data-view="studio"><span>生成</span><em>studio</em></button>
+      <button class="nav-btn" data-view="library"><span>报告库</span><em>library</em></button>
+      <button class="nav-btn" data-view="settings"><span>设置</span><em>settings</em></button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="pill" id="statusPill"><i class="dot"></i><span>检查中…</span></div>
+      <p class="tiny">NHK NEWS WEB EASY<br>本机运行 · 仅监听 127.0.0.1</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="view" id="view-studio">
+      <header class="view-head">
+        <div>
+          <p class="kicker">studio</p>
+          <h1>今天读什么</h1>
+          <p class="sub">选两三篇，生成「约 1000 字日文 + 假名 + 分段中文 + 核心词高亮」的精读报告。</p>
+        </div>
+        <div class="head-actions">
+          <div class="seg" id="sourceSeg" role="group" aria-label="新闻源">
+            <button class="seg-btn is-on" data-source="easy" title="NHK NEWS WEB EASY：面向学习者的简版新闻，汉字自带假名">Easy</button>
+            <button class="seg-btn" data-source="rss" title="NHK 新闻 RSS：Easy 打不开时用这个，只有标题和导语">RSS</button>
+          </div>
+          <label class="switch" title="使用内置样例：不联网、不调用 API">
+            <input type="checkbox" id="demoToggle">
+            <span class="track" aria-hidden="true"></span>
+            <span class="switch-label">演示数据</span>
+          </label>
+          <button class="btn ghost" id="reloadBtn">刷新列表</button>
+        </div>
+      </header>
+
+      <div class="date-bar" id="dateBar"><div class="skeleton chip-skeleton"></div></div>
+
+      <div class="studio">
+        <div class="col-list">
+          <div class="list" id="newsList">
+            <div class="skeleton row-skeleton"></div>
+            <div class="skeleton row-skeleton"></div>
+            <div class="skeleton row-skeleton"></div>
+          </div>
+          <div class="action-bar">
+            <div class="sel">
+              <b id="selCount">0</b><span>篇已选</span>
+              <span class="muted" id="selHint">建议 2 篇，约 1000 字</span>
+            </div>
+            <div class="action-buttons">
+              <button class="btn ghost" id="localBtn" title="不调用模型，只出原文摘录">只出摘录</button>
+              <button class="btn primary" id="genBtn">生成报告</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="col-side">
+          <div class="panel" id="jobPanel"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-library" hidden>
+      <header class="view-head">
+        <div>
+          <p class="kicker">library</p>
+          <h1>报告库</h1>
+          <p class="sub">每份报告都是独立 HTML，可以打印成 PDF，也能导出 Anki 词表。</p>
+        </div>
+        <button class="btn ghost" id="refreshLib">刷新</button>
+      </header>
+      <div class="lib-grid" id="libGrid"></div>
+    </section>
+
+    <section class="view" id="view-settings" hidden>
+      <header class="view-head">
+        <div>
+          <p class="kicker">settings</p>
+          <h1>模型设置</h1>
+          <p class="sub">key 只保存在本机；不勾「记住」时仅本次运行有效。</p>
+        </div>
+      </header>
+
+      <form class="card form" id="settingsForm" autocomplete="off">
+        <div class="field">
+          <label for="provider">服务商</label>
+          <select id="provider">
+            <option value="deepseek">DeepSeek（便宜，推荐先试）</option>
+            <option value="openai">OpenAI / 任何 OpenAI 兼容网关</option>
+            <option value="anthropic">Anthropic Claude</option>
+          </select>
+          <p class="hint">硅基流动、月之暗面、通义、智谱这类国产服务，选这一项再填下面的接口地址。</p>
+        </div>
+
+        <div class="field">
+          <label for="model">模型</label>
+          <input id="model" type="text" placeholder="留空使用默认：deepseek-chat / gpt-4o-mini / claude-sonnet-4-5">
+        </div>
+
+        <div class="field">
+          <label for="baseUrl">接口地址（可选）</label>
+          <input id="baseUrl" type="text" placeholder="留空用默认；例如 https://api.siliconflow.cn/v1">
+          <p class="hint">只有用第三方网关时才需要填，DeepSeek / OpenAI / Claude 官方都留空。</p>
+        </div>
+
+        <div class="field">
+          <label for="apiKey">API Key</label>
+          <div class="key-row">
+            <input id="apiKey" type="password" placeholder="sk-…" spellcheck="false">
+            <button type="button" class="btn ghost small" id="toggleKey">显示</button>
+          </div>
+          <p class="hint" id="keyHint">尚未检测到 key。</p>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="remember">
+          <span>记住 key（写入本机的 <code>.webapp-settings.json</code>）</span>
+        </label>
+
+        <div class="form-foot">
+          <button type="submit" class="btn primary" id="saveSettings">保存设置</button>
+          <span class="muted" id="settingsMsg"></span>
+        </div>
+      </form>
+
+      <div class="card note">
+        <h2>也可以不改这里</h2>
+        <p>网页版会先读环境变量，再读 <code>config.toml</code>，最后才用页面里填的值。习惯命令行的话：</p>
+        <pre><code>$env:DEEPSEEK_API_KEY="sk-…"
+python main.py --serve</code></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/web/app.js"></script>
+</body>
+</html>

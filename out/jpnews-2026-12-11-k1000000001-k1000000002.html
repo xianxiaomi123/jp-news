@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>図書館と駅で広がるデジタルの支援 ・ 日语精读</title>
+<style>
+:root{
+  --bg:#f6f4ee; --paper:#fffdf8; --ink:#1f2328; --ink-soft:#5b6470;
+  --line:#e2ddd1; --accent:#b0563a; --mark:#ffe66d; --mark-ink:#2b2410;
+  --ruby:#8b9099; --zh-bg:#f2efe6;
+  --font-ja:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Source Han Serif JP",serif;
+  --font-zh:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171b; --paper:#1c1f24; --ink:#e8eaed; --ink-soft:#a3abb6;
+    --line:#2e333a; --accent:#e0836a; --mark:#c9a227; --mark-ink:#1a1400;
+    --ruby:#8f9aa6; --zh-bg:#22262c;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-zh); line-height:1.75;
+  padding:40px 20px 72px;
+}
+.wrap{max-width:780px;margin:0 auto}
+
+/* ---------- 页头 ---------- */
+.kicker{
+  margin:0 0 10px; font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--accent); font-weight:700;
+}
+h1.title{
+  font-family:var(--font-ja); font-size:30px; line-height:1.4; margin:0 0 16px;
+  font-weight:700; letter-spacing:.01em;
+}
+.meta{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 18px;font-size:12.5px}
+.meta li{
+  background:var(--paper); border:1px solid var(--line); border-radius:999px;
+  padding:3px 11px; color:var(--ink-soft);
+}
+.meta li b{color:var(--ink);font-weight:600}
+.meta a{color:var(--accent);text-decoration:none}
+.meta a:hover{text-decoration:underline}
+
+/* ---------- 工具条 ---------- */
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 30px}
+.tools button{
+  font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-soft);
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;
+  padding:5px 12px;transition:.15s;
+}
+.tools button:hover{border-color:var(--accent);color:var(--accent)}
+.tools button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- 正文 ---------- */
+.sec{
+  background:var(--paper); border:1px solid var(--line); border-radius:14px;
+  padding:22px 24px; margin:0 0 16px;
+  break-inside:avoid; page-break-inside:avoid;
+}
+.sec .ja{
+  font-family:var(--font-ja); font-size:17px; line-height:2.05;
+  margin:0; letter-spacing:.005em;
+}
+.sec .zh{
+  margin:14px 0 0; padding:12px 14px; font-size:14px; color:var(--ink-soft);
+  background:var(--zh-bg); border-left:3px solid var(--accent); border-radius:0 8px 8px 0;
+  line-height:1.8;
+}
+.sec .zh:empty{display:none}
+
+ruby{ruby-align:center}
+rt{
+  font-size:.48em; color:var(--ruby); font-weight:400; letter-spacing:-.01em;
+  font-family:var(--font-zh);
+}
+.furi{font-size:.72em;color:var(--ruby)}
+mark.kw{
+  background:linear-gradient(180deg,transparent 8%,var(--mark) 8%,var(--mark) 92%,transparent 92%);
+  color:var(--mark-ink); padding:0 1px; border-radius:2px; font-weight:600;
+}
+body.no-ruby rt{display:none}
+body.no-mark mark.kw{background:none;color:inherit;padding:0;font-weight:inherit}
+
+/* ---------- 词汇 ---------- */
+.vocab{margin:34px 0 0}
+.vocab h2{
+  font-size:15px; letter-spacing:.12em; color:var(--accent); margin:0 0 14px;
+  display:flex; align-items:center; gap:10px; font-weight:700;
+}
+.vocab h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.vocab h2 .count{
+  font-size:12px;background:var(--accent);color:#fff;border-radius:999px;
+  padding:1px 8px;letter-spacing:0;
+}
+.vocab ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;
+  grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.v{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px; break-inside:avoid;
+}
+.v-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.v-word{font-family:var(--font-ja);font-size:19px;font-weight:700}
+.v-read{font-size:12.5px;color:var(--accent)}
+.v-mean{font-size:13px;color:var(--ink)}
+.v-ex{
+  margin:9px 0 0;padding:8px 10px;font-family:var(--font-ja);font-size:13px;
+  color:var(--ink-soft);background:var(--zh-bg);border-radius:8px;line-height:1.7;
+}
+.v-ex::before{content:"用例 ";font-size:11px;color:var(--accent);font-family:var(--font-zh)}
+.v-ex mark.kw{font-weight:600}
+
+footer{
+  margin:36px 0 0;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--ink-soft);line-height:1.9;
+}
+footer a{color:var(--accent)}
+
+/* ---------- 打印 ---------- */
+@media print{
+  :root{--bg:#fff;--paper:#fff;--zh-bg:#f5f5f2;--ink:#000;--ink-soft:#444}
+  body{padding:0}
+  .tools{display:none}
+  .sec,.v{border-color:#ccc;box-shadow:none}
+  mark.kw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:16mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<p class="kicker">NHK Easy ・ 日语精读报告</p>
+<h1 class="title">図書館と駅で広がるデジタルの支援</h1>
+<ul class="meta"><li><b>2026-12-10</b> 新闻</li><li>日文 <b>873</b> 字</li><li><b>7</b> 段</li><li>词汇 <b>15</b> 个</li><li>演示数据（未调用 API）</li><li><a href="https://www3.nhk.or.jp/news/easy/k1000000001/k1000000001.html" target="_blank" rel="noopener">NHK Easy · 図書館で電子書籍の貸し出し</a></li><li><a href="https://www3.nhk.or.jp/news/easy/k1000000002/k1000000002.html" target="_blank" rel="noopener">NHK Easy · 駅に自動翻訳の機械</a></li></ul>
+<div class="tools"><button data-toggle="ruby" class="on">假名 開</button><button data-toggle="mark" class="on">高亮 開</button><button onclick="window.print()">打印 / 存 PDF</button></div>
+</header>
+<main>
+<section class="sec"><p class="ja"><ruby>東京<rt>とうきょう</rt></ruby>都の<ruby>中央図書館<rt>ちゅうおうとしょかん</rt></ruby>は、<ruby>今月<rt>こんげつ</rt></ruby>から<ruby>電子書籍<rt>でんししょせき</rt></ruby>の<ruby><mark class="kw">貸</mark><rt>か</rt></ruby><mark class="kw">し</mark><ruby><mark class="kw">出</mark><rt>だ</rt></ruby><mark class="kw">し</mark>を<ruby>始<rt>はじ</rt></ruby>めました。<ruby>館内<rt>かんない</rt></ruby>の<ruby>本<rt>ほん</rt></ruby>と同じように、スマートフォンやタブレットがあれば、<ruby>図書館<rt>としょかん</rt></ruby>に<ruby>来<rt>こ</rt></ruby>なくても本を<ruby>読<rt>よ</rt></ruby>むことができます。<ruby>返<rt>かえ</rt></ruby>すときも、<ruby>画面<rt>がめん</rt></ruby>の<ruby><mark class="kw">操作</mark><rt>そうさ</rt></ruby>だけで<ruby>終<rt>お</rt></ruby>わります。<ruby>紙<rt>かみ</rt></ruby>の本が<ruby>好<rt>す</rt></ruby>きな<ruby>人<rt>ひと</rt></ruby>は、これまでどおり館内で読むこともできます。</p><p class="zh">东京都的中央图书馆从本月起开始提供电子书借阅服务。和馆内的纸质书一样，只要有一部智能手机或平板电脑，即使不来图书馆也能读书；还书时也只需在屏幕上操作即可完成。喜欢纸质书的读者，仍然可以像以前一样在馆内阅读。</p></section>
+<section class="sec"><p class="ja">この図書館は、<ruby>去年<rt>きょねん</rt></ruby>からこのサービスを<ruby><mark class="kw">検討</mark><rt>けんとう</rt></ruby>していました。<ruby><mark class="kw">利用者</mark><rt>りようしゃ</rt></ruby>から「<ruby>重<rt>おも</rt></ruby>い本を持ち<ruby>歩<rt>ある</rt></ruby>きたくない」「<ruby>夜<rt>よる</rt></ruby><ruby>遅<rt>おそ</rt></ruby>くまで読みたい」という<ruby>声<rt>こえ</rt></ruby>が<ruby>多<rt>おお</rt></ruby>かったためです。<ruby>用意<rt>ようい</rt></ruby>した本は、<ruby>小説<rt>しょうせつ</rt></ruby>や<ruby><mark class="kw">実用書</mark><rt>じつようしょ</rt></ruby>、子ども<ruby>向<rt>む</rt></ruby>けの<ruby>絵本<rt>えほん</rt></ruby>など、およそ<ruby>3,000冊<rt>さつ</rt></ruby>です。<ruby>料理<rt>りょうり</rt></ruby>や<ruby>旅行<rt>りょこう</rt></ruby>の本も<ruby>多<rt>おお</rt></ruby>く、<mark class="kw">利用者</mark>の<ruby>希望<rt>きぼう</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>めて<ruby>選<rt>えら</rt></ruby>びました。</p><p class="zh">这家图书馆从去年开始就在研究这项服务，因为很多读者反映“不想把厚重的书带在身上”“希望可以读到深夜”。馆方准备的书籍约有三千册，包括小说、实用书和儿童绘本等；其中烹饪、旅行类书籍也不少，是汇集读者需求后挑选出来的。</p></section>
+<section class="sec"><p class="ja"><ruby>人気<rt>にんき</rt></ruby>のある本は、<ruby>同<rt>おな</rt></ruby>じ本を<ruby>何冊<rt>なんさつ</rt></ruby>も<ruby>買<rt>か</rt></ruby>う<ruby>必要<rt>ひつよう</rt></ruby>がなく、多くの人が<ruby><mark class="kw">同時</mark><rt>どうじ</rt></ruby>に<ruby>借<rt>か</rt></ruby>りることができます。借りるにはカードとパスワードが必要で、<ruby>1回<rt>いっかい</rt></ruby>に<ruby>2冊<rt>さつ</rt></ruby>まで、<ruby>2週間<rt>にしゅうかん</rt></ruby>借りることができます。<ruby><mark class="kw">期間</mark><rt>きかん</rt></ruby>が終わると、<ruby>自動的<rt>じどうてき</rt></ruby>に<ruby><mark class="kw">返却</mark><rt>へんきゃく</rt></ruby>されるので、返し<ruby>忘<rt>わす</rt></ruby>れの<ruby>心配<rt>しんぱい</rt></ruby>もありません。<ruby>新<rt>あたら</rt></ruby>しい本は、<ruby>発売<rt>はつばい</rt></ruby>された<ruby>日<rt>ひ</rt></ruby>から借りることができます。</p><p class="zh">热门书籍不必重复购买多本，可以让很多读者同时借阅。借书需要读者证和密码，一次最多两册、可借两周。借阅期满后会自动归还，不必担心忘记还书。新书从上架当天起就可以借阅。</p></section>
+<section class="sec"><p class="ja"><ruby>一方<rt>いっぽう</rt></ruby>、東京の<ruby>大<rt>おお</rt></ruby>きな<ruby>駅<rt>えき</rt></ruby>には、<ruby>自動<rt>じどう</rt></ruby>で<ruby>翻訳<rt>ほんやく</rt></ruby>をする<ruby>機械<rt>きかい</rt></ruby>が<ruby>置<rt>お</rt></ruby>かれました。画面に向かって<ruby>話<rt>はな</rt></ruby>すと、<ruby>日本語<rt>にほんご</rt></ruby>が<ruby>英語<rt>えいご</rt></ruby>や<ruby>中国語<rt>ちゅうごくご</rt></ruby>など12の<ruby><mark class="kw">言語</mark><rt>げんご</rt></ruby>に<ruby>変<rt>か</rt></ruby>わります。駅の<ruby><mark class="kw">係員</mark><rt>かかりいん</rt></ruby>とのやり<ruby>取<rt>と</rt></ruby>りに<ruby>使<rt>つか</rt></ruby>うことができ、<ruby>外国人<rt>がいこくじん</rt></ruby>の<ruby><mark class="kw">観光客</mark><rt>かんこうきゃく</rt></ruby>から<ruby><mark class="kw">好評</mark><rt>こうひょう</rt></ruby>だということです。<ruby>1日<rt>いちにち</rt></ruby>に<ruby>30人<rt>にん</rt></ruby>ぐらいの人がこの機械を使っています。</p><p class="zh">另一方面，东京的大型车站设置了一台自动翻译机。对着屏幕说话，日语就能转换成英语、中文等十二种语言。它可以用于和车站工作人员交流，据说在外国游客中颇受好评，每天约有三十人使用这台机器。</p></section>
+<section class="sec"><p class="ja">ただ、声が<ruby>小<rt>ちい</rt></ruby>さいと<ruby>正<rt>ただ</rt></ruby>しく翻訳されないことや、<ruby>方言<rt>ほうげん</rt></ruby>が<ruby>苦手<rt>にがて</rt></ruby>なことなどの<ruby>問題<rt>もんだい</rt></ruby>もあります。また、機械の<mark class="kw">操作</mark>が<ruby>難<rt>むずか</rt></ruby>しいという声もありました。駅も図書館も、<ruby><mark class="kw">案内</mark><rt>あんない</rt></ruby>をわかりやすくすることや、<ruby>職員<rt>しょくいん</rt></ruby>が<ruby>講習会<rt>こうしゅうかい</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>くことがこれからの<ruby><mark class="kw">課題</mark><rt>かだい</rt></ruby>です。<ruby>便利<rt>べんり</rt></ruby>な<ruby><mark class="kw">技術</mark><rt>ぎじゅつ</rt></ruby>を、だれもが使えるようにすることが<ruby>求<rt>もと</rt></ruby>められています。</p><p class="zh">不过也存在一些问题，比如说话声音小的时候翻译不准确、不擅长处理方言等。此外也有人反映机器操作不易。无论在车站还是图书馆，如何把指引写得更易懂、如何由工作人员开设讲解会，都是今后的课题。让所有人都能用上便利的技术，正成为各方共同的期待。</p></section>
+<section class="sec"><p class="ja"><ruby>国<rt>くに</rt></ruby>は、<ruby>外国<rt>がいこく</rt></ruby>から<ruby>来<rt>く</rt></ruby>る人がこれからも<ruby>増<rt>ふ</rt></ruby>えると<ruby>予想<rt>よそう</rt></ruby>しています。そのため、駅や<ruby>病院<rt>びょういん</rt></ruby>、<ruby>役所<rt>やくしょ</rt></ruby>などでも、翻訳の機械を増やす<ruby>計画<rt>けいかく</rt></ruby>です。<ruby>専門家<rt>せんもんか</rt></ruby>は「機械だけに<ruby>頼<rt>たよ</rt></ruby>らず、人が<ruby>助<rt>たす</rt></ruby>けることも<ruby>大切<rt>たいせつ</rt></ruby>だ」と話しています。</p><p class="zh">国家预计今后从国外来日本的人还会增加，因此计划在车站、医院、政府办事窗口等地增设翻译机。专家表示：“不能只依赖机器，由人来提供帮助同样重要。”</p></section>
+<section class="sec"><p class="ja">中央図書館は<ruby>来月<rt>らいげつ</rt></ruby>から、<ruby>毎週<rt>まいしゅう</rt></ruby><ruby>土曜日<rt>どようび</rt></ruby>に講習会を開く<ruby>予定<rt>よてい</rt></ruby>です。職員が、スマートフォンでの借り<ruby>方<rt>かた</rt></ruby>を<ruby>一<rt>ひと</rt></ruby>つずつ<ruby>説明<rt>せつめい</rt></ruby>します。<ruby>参加<rt>さんか</rt></ruby>は<ruby>無料<rt>むりょう</rt></ruby>で、<ruby>先着<rt>せんちゃく</rt></ruby>20人までです。図書館は「<ruby>機会<rt>きかい</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ない人にも<ruby>気軽<rt>きがる</rt></ruby>に使ってほしい」と話しています。</p><p class="zh">中央图书馆计划从下月起，每周六开设讲解会，由工作人员逐项说明用手机借书的操作方法。参加免费，限前二十名。馆方表示：“希望平时少有机会接触电子设备的人也能轻松使用。”</p></section>
+</main>
+<section class="vocab"><h2>核心词汇 <span class="count">15</span></h2><ol><li class="v"><div class="v-head"><span class="v-word">検討</span><span class="v-read">けんとう</span><span class="v-mean">研究、探讨</span></div><p class="v-ex">このサービスを<mark class="kw">検討</mark>していました</p></li><li class="v"><div class="v-head"><span class="v-word">貸し出し</span><span class="v-read">かしだし</span><span class="v-mean">外借、借出</span></div><p class="v-ex">電子書籍の<mark class="kw">貸し出し</mark>を始めました</p></li><li class="v"><div class="v-head"><span class="v-word">利用者</span><span class="v-read">りようしゃ</span><span class="v-mean">使用者、读者</span></div><p class="v-ex"><mark class="kw">利用者</mark>から声が多かった</p></li><li class="v"><div class="v-head"><span class="v-word">実用書</span><span class="v-read">じつようしょ</span><span class="v-mean">实用类书籍</span></div><p class="v-ex">小説や<mark class="kw">実用書</mark>、絵本など</p></li><li class="v"><div class="v-head"><span class="v-word">同時</span><span class="v-read">どうじ</span><span class="v-mean">同时</span></div><p class="v-ex">多くの人が<mark class="kw">同時</mark>に借りられます</p></li><li class="v"><div class="v-head"><span class="v-word">返却</span><span class="v-read">へんきゃく</span><span class="v-mean">归还</span></div><p class="v-ex">自動的に<mark class="kw">返却</mark>されます</p></li><li class="v"><div class="v-head"><span class="v-word">期間</span><span class="v-read">きかん</span><span class="v-mean">期限、期间</span></div><p class="v-ex"><mark class="kw">期間</mark>が終わると</p></li><li class="v"><div class="v-head"><span class="v-word">係員</span><span class="v-read">かかりいん</span><span class="v-mean">站务人员、工作人员</span></div><p class="v-ex">駅の<mark class="kw">係員</mark>とのやり取り</p></li><li class="v"><div class="v-head"><span class="v-word">好評</span><span class="v-read">こうひょう</span><span class="v-mean">好评</span></div><p class="v-ex">観光客から<mark class="kw">好評</mark>だということです</p></li><li class="v"><div class="v-head"><span class="v-word">操作</span><span class="v-read">そうさ</span><span class="v-mean">操作</span></div><p class="v-ex">機械の<mark class="kw">操作</mark>が難しいという声</p></li><li class="v"><div class="v-head"><span class="v-word">課題</span><span class="v-read">かだい</span><span class="v-mean">课题、待解决的问题</span></div><p class="v-ex">これからの<mark class="kw">課題</mark>です</p></li><li class="v"><div class="v-head"><span class="v-word">案内</span><span class="v-read">あんない</span><span class="v-mean">指引、引导</span></div><p class="v-ex"><mark class="kw">案内</mark>をわかりやすくすること</p></li><li class="v"><div class="v-head"><span class="v-word">観光客</span><span class="v-read">かんこうきゃく</span><span class="v-mean">游客</span></div><p class="v-ex">外国人<mark class="kw">観光客</mark>から好評</p></li><li class="v"><div class="v-head"><span class="v-word">言語</span><span class="v-read">げんご</span><span class="v-mean">语言</span></div><p class="v-ex">12の<mark class="kw">言語</mark>に変わります</p></li><li class="v"><div class="v-head"><span class="v-word">技術</span><span class="v-read">ぎじゅつ</span><span class="v-mean">技术</span></div><p class="v-ex">便利な<mark class="kw">技術</mark>を、だれもが</p></li></ol></section>
+<footer>生成时间 2026-12-11 01:57　·　由 jp-news 流水线自动生成<br>日文、假名与译文均由大模型产出，请以原文为准；黄色为本文核心词汇。</footer>
+</div>
+<script>
+document.querySelectorAll('button[data-toggle]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var key = btn.dataset.toggle;
+    var off = document.body.classList.toggle('no-' + key);
+    btn.classList.toggle('on', !off);
+  });
+});
+</script>
+</body>
+</html>

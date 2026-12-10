@@ -1,0 +1,23 @@
+# jp-news 配置示例：复制为 config.toml 后按需修改。
+# 环境变量优先级高于本文件（JNEWS_API_KEY / JNEWS_PROVIDER / JNEWS_MODEL / JNEWS_BASE_URL）。
+
+[llm]
+# openai | deepseek | anthropic
+# 任何 OpenAI 兼容网关（Moonshot、通义、本地 vLLM）都填 openai，并改 base_url。
+provider = "deepseek"
+
+# 留空则用该 provider 的默认模型：
+#   openai    -> gpt-4o-mini
+#   deepseek  -> deepseek-chat
+#   anthropic -> claude-sonnet-4-5
+model = "deepseek-chat"
+
+# 建议不要写在这里，改用环境变量 JNEWS_API_KEY（或 DEEPSEEK_API_KEY 等）。
+# api_key = "sk-..."
+
+# 自定义网关地址（默认值见上）
+# base_url = "https://api.deepseek.com/v1"
+
+temperature = 0.3   # 0.2–0.4：稳定、少发挥
+max_tokens = 4000   # 1000 字日文 + 译文 + 词表，2000 足够；留余量
+timeout = 180
